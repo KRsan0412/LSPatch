@@ -33,9 +33,27 @@ jobs:
         uses: android-actions/setup-android@v4
 
       - name: Setup Ninja
-        uses: seanmiddleditch/gha-setup-ninja@v5
+        uses: seanmiddleditch/gha-setup-ninja@v6
         with:
-          version: 1.12.0
+          version: 1.12.1
+
+      - name: Update Android SDK Ninja
+        shell: bash
+        run: |
+          echo "Installed Ninja:"
+          ninja --version
+
+          SDK_NINJA="$(command -v ninja)"
+
+          echo "SDK Ninja locations:"
+          find "$ANDROID_HOME/cmake" -type f         -name ninja
+
+          while IFS= read -r target; do
+            cp "$SDK_NINJA" "$target"
+            chmod +x "$target"
+            echo "Updated: $target"
+            "$target" --version
+          done < <(find "$ANDROID_HOME/cmake" -type f -name ninja)
 
       - name: Build LSPatch
         run: |
