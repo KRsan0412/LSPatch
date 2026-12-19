@@ -1,0 +1,52 @@
+
+name: LSPatch Android 17 Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Android 17 fixed source
+        uses: actions/checkout@v4
+        with:
+          repository: hyowonbernabe/LSPatch
+          ref: bump-core-android17
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Ninja
+        uses: seanmiddleditch/gha-setup-ninja@v5
+        with:
+          version: 1.12.0
+
+      - name: Build LSPatch
+        run: |
+          echo 'org.gradle.parallel=true' >> gradle.properties
+          echo 'org.gradle.jvmargs=-Xmx2048m' >> gradle.properties
+          ./gradlew buildAll
+
+      - name: Upload Release APK and JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: LSPatch-Android17
+          path: out/release/*
+          if-no-files-found: error
+          retention-days: 7
