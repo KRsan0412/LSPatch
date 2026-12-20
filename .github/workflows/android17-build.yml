@@ -40,20 +40,20 @@ jobs:
       - name: Update Android SDK Ninja
         shell: bash
         run: |
-          echo "Installed Ninja:"
-          ninja --version
+          set -e
 
           SDK_NINJA="$(command -v ninja)"
 
-          echo "SDK Ninja locations:"
-          find "$ANDROID_HOME/cmake" -type f         -name ninja
+          echo "Installed Ninja:"
+          "$SDK_NINJA" --version
 
           while IFS= read -r target; do
-            cp "$SDK_NINJA" "$target"
-            chmod +x "$target"
+            sudo install -m 755 "$SDK_NINJA" "$target"
             echo "Updated: $target"
             "$target" --version
           done < <(find "$ANDROID_HOME/cmake" -type f -name ninja)
+
+          echo "All SDK Ninja binaries updated successfully."
 
       - name: Build LSPatch
         run: |
